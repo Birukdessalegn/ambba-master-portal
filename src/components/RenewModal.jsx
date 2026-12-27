@@ -12,6 +12,19 @@ export default function RenewModal({ isOpen, onClose, client, onRenew }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (customDate) {
+      const selected = new Date(`${customDate}T23:59:59`);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      if (Number.isNaN(selected.getTime()) || selected < today) {
+        setResult({ success: false, message: "Choose a valid future expiration date." });
+        return;
+      }
+    } else if (!Number.isInteger(Number(days)) || Number(days) < 1 || Number(days) > 3650) {
+      setResult({ success: false, message: "Choose a renewal duration between 1 and 3650 days." });
+      return;
+    }
+
     let durationLabel = `+${days} Days`;
     if (customDate) {
       durationLabel = `Custom Expiry (${customDate})`;

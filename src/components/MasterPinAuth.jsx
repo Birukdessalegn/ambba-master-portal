@@ -6,22 +6,13 @@ export default function MasterPinAuth({ onAuthenticated }) {
   const [error, setError] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
-  // Get master PIN from env or stored custom master PIN (no hardcoding in source)
-  const configuredPin = import.meta.env.VITE_MASTER_PIN || localStorage.getItem("ambba_custom_master_pin");
+  const configuredPin = import.meta.env.VITE_MASTER_PIN;
 
   const verifyPin = (candidate) => {
-    // If no pin has ever been configured, the first entered 4-digit PIN becomes your master PIN!
     if (!configuredPin) {
-      if (candidate.length < 4) {
-        setError(true);
-        setErrorMessage("Please choose at least a 4-digit Master PIN.");
-        setTimeout(() => setError(false), 2000);
-        return;
-      }
-      localStorage.setItem("ambba_custom_master_pin", candidate);
-      sessionStorage.setItem("ambba_master_session", "authenticated");
-      sessionStorage.setItem("ambba_active_pin", candidate);
-      onAuthenticated();
+      setError(true);
+      setErrorMessage("VITE_MASTER_PIN is not configured.");
+      setTimeout(() => setError(false), 3000);
       return;
     }
 
@@ -70,7 +61,7 @@ export default function MasterPinAuth({ onAuthenticated }) {
 
         <h1 className="text-xl font-black tracking-tight text-white">AmbbaTech Control</h1>
         <p className="mt-1 text-xs text-slate-400">
-          {!configuredPin ? "Set your private Master PIN" : "Enter your Master PIN to unlock"}
+          {!configuredPin ? "Master PIN is not configured" : "Enter your Master PIN to unlock"}
         </p>
 
         {/* PIN Dots */}

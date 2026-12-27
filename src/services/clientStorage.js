@@ -5,7 +5,6 @@ const DEFAULT_FLEET = [
     id: "the-oak-club",
     name: "The Oak Club",
     apiUrl: "https://theoakapi.ambbatech.com",
-    vendorKey: "AMBBA-RBMS-MASTER-2026",
     contactPerson: "Branch Manager",
     contactPhone: "+251 91 123 4567",
     monthlyRate: "8,000 ETB / month",
@@ -27,7 +26,7 @@ export function getStoredClients() {
       return DEFAULT_FLEET;
     }
 
-    // Auto-migrate any client still pointing to localhost or missing vendorKey
+    // Auto-migrate the default client if it still points to localhost.
     let changed = false;
     parsed = parsed.map((c) => {
       if (c.id === "the-oak-club" && (!c.apiUrl || c.apiUrl.includes("localhost"))) {
@@ -35,8 +34,12 @@ export function getStoredClients() {
         return {
           ...c,
           apiUrl: "https://theoakapi.ambbatech.com",
-          vendorKey: c.vendorKey || "AMBBA-RBMS-MASTER-2026",
         };
+      }
+      if (Object.prototype.hasOwnProperty.call(c, "vendorKey")) {
+        changed = true;
+        const { vendorKey, ...safeClient } = c;
+        return safeClient;
       }
       return c;
     });

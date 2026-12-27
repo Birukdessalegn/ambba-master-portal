@@ -1,13 +1,12 @@
 import { useState } from "react";
-import { X, Building2, Globe, Phone, KeyRound, DollarSign, FileText } from "lucide-react";
+import { X, Building2, Globe, Phone, DollarSign, FileText } from "lucide-react";
 
 export default function AddClientModal({ isOpen, onClose, onSave }) {
   const [name, setName] = useState("");
-  const [apiUrl, setApiUrl] = useState("http://localhost:5000");
+  const [apiUrl, setApiUrl] = useState("http://localhost:8000");
   const [contactPerson, setContactPerson] = useState("");
   const [contactPhone, setContactPhone] = useState("");
   const [monthlyRate, setMonthlyRate] = useState("8,000 ETB / month");
-  const [vendorKey, setVendorKey] = useState("AMBBA-RBMS-MASTER-2026");
   const [notes, setNotes] = useState("");
 
   if (!isOpen) return null;
@@ -23,7 +22,6 @@ export default function AddClientModal({ isOpen, onClose, onSave }) {
       contactPerson: contactPerson.trim(),
       contactPhone: contactPhone.trim(),
       monthlyRate: monthlyRate.trim(),
-      vendorKey: vendorKey.trim() || "AMBBA-RBMS-MASTER-2026",
       notes: notes.trim(),
       createdAt: new Date().toISOString(),
     };
@@ -71,7 +69,7 @@ export default function AddClientModal({ isOpen, onClose, onSave }) {
             <input
               type="url"
               required
-              placeholder="e.g. http://localhost:5000 or https://the-oak-backend.onrender.com"
+              placeholder="e.g. http://localhost:8000 or https://the-oak-backend.ambbatech.com"
               value={apiUrl}
               onChange={(e) => setApiUrl(e.target.value)}
               className="w-full rounded-xl border border-white/10 bg-slate-950 px-3.5 py-2 font-semibold text-slate-200 outline-none focus:border-blue-500"
@@ -101,26 +99,15 @@ export default function AddClientModal({ isOpen, onClose, onSave }) {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block font-bold text-slate-300 mb-1">Monthly Billing Plan</label>
-              <input
-                type="text"
-                placeholder="e.g. 8,000 ETB / month"
-                value={monthlyRate}
-                onChange={(e) => setMonthlyRate(e.target.value)}
-                className="w-full rounded-xl border border-white/10 bg-slate-950 px-3.5 py-2 font-semibold text-slate-200 outline-none focus:border-blue-500"
-              />
-            </div>
-            <div>
-              <label className="block font-bold text-slate-300 mb-1">Master Vendor Key</label>
-              <input
-                type="text"
-                value={vendorKey}
-                onChange={(e) => setVendorKey(e.target.value)}
-                className="w-full rounded-xl border border-white/10 bg-slate-950 px-3.5 py-2 font-semibold text-slate-200 outline-none focus:border-blue-500"
-              />
-            </div>
+          <div>
+            <label className="block font-bold text-slate-300 mb-1">Monthly Billing Plan</label>
+            <input
+              type="text"
+              placeholder="e.g. 8,000 ETB / month"
+              value={monthlyRate}
+              onChange={(e) => setMonthlyRate(e.target.value)}
+              className="w-full rounded-xl border border-white/10 bg-slate-950 px-3.5 py-2 font-semibold text-slate-200 outline-none focus:border-blue-500"
+            />
           </div>
 
           <div>
