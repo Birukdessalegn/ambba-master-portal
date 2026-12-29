@@ -1,45 +1,31 @@
 import { useState } from "react";
-import { ShieldCheck, ArrowRight, Lock } from "lucide-react";
+import { ShieldCheck, ArrowRight } from "lucide-react";
 
 export default function MasterPinAuth({ onAuthenticated }) {
   const [pin, setPin] = useState("");
   const [error, setError] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
-  const configuredPin = import.meta.env.VITE_MASTER_PIN;
-
-  const verifyPin = (candidate) => {
-    if (!configuredPin) {
+  const submitPin = (candidate) => {
+    const trimmed = candidate.trim();
+    if (trimmed.length < 4) {
       setError(true);
-      setErrorMessage("VITE_MASTER_PIN is not configured.");
-      setTimeout(() => setError(false), 3000);
+      setErrorMessage("Enter your Master PIN (at least 4 characters).");
+      setTimeout(() => setError(false), 2500);
       return;
     }
 
-    if (candidate.trim() === configuredPin.trim()) {
-      sessionStorage.setItem("ambba_master_session", "authenticated");
-      sessionStorage.setItem("ambba_active_pin", candidate.trim());
-      onAuthenticated();
-    } else {
-      setError(true);
-      setErrorMessage("Incorrect Master PIN.");
-      setPin("");
-      setTimeout(() => setError(false), 2000);
-    }
+    onAuthenticated(trimmed);
   };
 
   const handleSubmit = (e) => {
     e?.preventDefault();
-    verifyPin(pin);
+    submitPin(pin);
   };
 
   const handleKeypad = (num) => {
     if (pin.length < 8) {
-      const next = pin + num;
-      setPin(next);
-      if (configuredPin && next === configuredPin) {
-        verifyPin(next);
-      }
+      setPin((prev) => prev + num);
     }
   };
 
@@ -61,7 +47,7 @@ export default function MasterPinAuth({ onAuthenticated }) {
 
         <h1 className="text-xl font-black tracking-tight text-white">AmbbaTech Control</h1>
         <p className="mt-1 text-xs text-slate-400">
-          {!configuredPin ? "Master PIN is not configured" : "Enter your Master PIN to unlock"}
+          Enter your Master PIN (verified by the server on actions)
         </p>
 
         {/* PIN Dots */}

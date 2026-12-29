@@ -10,9 +10,15 @@ import { fetchClientStatus, renewClientRemote } from "./services/remoteApi";
 import { Search, Filter, RefreshCw, ShieldCheck, AlertCircle } from "lucide-react";
 
 export default function App() {
-  const [isAuthenticated, setIsAuthenticated] = useState(() => {
-    return sessionStorage.getItem("ambba_master_session") === "authenticated";
-  });
+  // Hold the entered PIN in memory only (never in Vite env or Web Storage).
+  const [activePin, setActivePin] = useState("");
+  const isAuthenticated = Boolean(activePin);
+
+  useEffect(() => {
+    // Clear any legacy session entries left by older builds.
+    sessionStorage.removeItem("ambba_master_session");
+    sessionStorage.removeItem("ambba_active_pin");
+  }, []);
 
   const [clients, setClients] = useState(() => getStoredClients());
   const [telemetry, setTelemetry] = useState({});
@@ -48,7 +54,7 @@ export default function App() {
 
   // Handle Quick Renewal
   const handleQuickRenew = async (client, days, isSuspended = false) => {
-    const res = await renewClientRemote(client, { days, isSuspended });
+    const res = await renewClientRemote(client, { days, isSuspended, masterPin: activePin });
     if (res.success) {
       // Re-fetch this client
       const updated = await fetchClientStatus(client);
@@ -59,7 +65,7 @@ export default function App() {
 
   // Handle Custom Renew from Modal
   const handleCustomRenew = async (client, payload) => {
-    const res = await renewClientRemote(client, payload);
+    const res = await renewClientRemote(client, { ...payload, masterPin: activePin });
     if (res.success) {
       const updated = await fetchClientStatus(client);
       setTelemetry((prev) => ({ ...prev, [client.id]: updated }));
@@ -89,11 +95,12 @@ export default function App() {
   // Lock portal
   const handleLockPortal = () => {
     sessionStorage.removeItem("ambba_master_session");
-    setIsAuthenticated(false);
+    sessionStorage.removeItem("ambba_active_pin");
+    setActivePin("");
   };
 
   if (!isAuthenticated) {
-    return <MasterPinAuth onAuthenticated={() => setIsAuthenticated(true)} />;
+    return <MasterPinAuth onAuthenticated={(enteredPin) => setActivePin(enteredPin)} />;
   }
 
   // Calculate Metrics

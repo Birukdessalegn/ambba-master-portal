@@ -49,8 +49,8 @@ export async function renewClientRemote(client, { days, newExpiryDate, notes, is
       ? `${baseUrl}/subscription/renew`
       : `${baseUrl}/api/subscription/renew`;
 
-    const keyToSend = vendorKey || import.meta.env.VITE_VENDOR_KEY || undefined;
-    const pinToSend = masterPin || import.meta.env.VITE_MASTER_PIN || sessionStorage.getItem("ambba_active_pin") || undefined;
+    const keyToSend = vendorKey || undefined;
+    const pinToSend = masterPin || undefined;
 
     const headers = {
       "Content-Type": "application/json",
